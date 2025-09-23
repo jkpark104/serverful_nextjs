@@ -1,0 +1,88 @@
+# Kubernetes Deployment 리소스 정의
+# Deployment는 Pod들을 관리하고 배포하는 역할을 합니다
+apiVersion: apps/v1 # 사용할 Kubernetes API 버전
+kind: Deployment # 리소스 종류 (여기서는 Deployment)
+
+# 메타데이터: 이 Deployment에 대한 정보
+metadata:
+  # Deployment의 이름 (Helm 템플릿 함수로 동적 생성)
+  name: {{ include "serverful-nextjs.fullname" . }}
+
+  # 라벨: 이 리소스를 식별하고 분류하는 태그들
+  labels:
+    {{- include "serverful-nextjs.labels" . | nindent 4 }}
+
+# Deployment의 실제 설정
+spec:
+  # 실행할 Pod의 개수 (values.yaml에서 설정)
+  replicas: {{ .Values.replicaCount }}
+
+  # 이 Deployment가 관리할 Pod를 선택하는 기준
+  selector:
+    matchLabels:
+      # 아래 라벨을 가진 Pod들을 관리합니다
+      {{- include "serverful-nextjs.selectorLabels" . | nindent 6 }}
+
+  # Pod 템플릿: 생성될 Pod의 설계도
+  template:
+    # Pod에 붙일 메타데이터
+    metadata:
+      # Pod에 붙일 라벨 (selector와 일치해야 함)
+      labels:
+        {{- include "serverful-nextjs.selectorLabels" . | nindent 8 }}
+
+    # Pod의 실제 설정
+    spec:
+      # Pod 안에서 실행될 컨테이너들의 목록
+      containers:
+        # 첫 번째 (그리고 유일한) 컨테이너
+        - name: {{ .Chart.Name }}  # 컨테이너 이름
+
+          # 사용할 Docker 이미지 (저장소:태그 형식)
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+
+          # 이미지를 언제 다운로드할지 정책
+          # IfNotPresent: 로컬에 없을 때만 다운로드
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+
+          # 컨테이너가 외부와 통신할 포트 설정
+          ports:
+            - name: http # 포트에 붙일 이름
+              containerPort: 3000 # 컨테이너 내부에서 앱이 실행되는 포트
+              protocol: TCP # 통신 프로토콜
+
+          # 컨테이너 내부에서 사용할 환경변수들
+          env:
+            # NODE_ENV: Node.js 실행 환경 설정
+            - name: NODE_ENV
+              value: {{ .Values.env.NODE_ENV }}
+
+            # PORT: 앱이 실행될 포트 번호
+            - name: PORT
+              value: "3000"
+
+            # HOSTNAME: 앱이 바인딩할 호스트 주소
+            - name: HOSTNAME
+              value: "0.0.0.0" # 모든 네트워크 인터페이스에서 접근 허용
+
+          # 컨테이너가 사용할 수 있는 컴퓨팅 자원 제한
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+
+          # 컨테이너가 살아있는지 확인하는 헬스체크
+          # 실패하면 컨테이너를 재시작합니다
+          livenessProbe:
+            httpGet:
+              path: / # 확인할 URL 경로
+              port: http # 위에서 정의한 포트 이름 사용
+            initialDelaySeconds: 30 # 첫 체크까지 대기 시간 (초)
+            periodSeconds: 10 # 체크 주기 (초)
+
+          # 컨테이너가 요청을 받을 준비가 되었는지 확인하는 헬스체크
+          # 실패하면 트래픽을 보내지 않습니다
+          readinessProbe:
+            httpGet:
+              path: / # 확인할 URL 경로
+              port: http # 위에서 정의한 포트 이름 사용
+            initialDelaySeconds: 5 # 첫 체크까지 대기 시간 (초)
+            periodSeconds: 5 # 체크 주기 (초)

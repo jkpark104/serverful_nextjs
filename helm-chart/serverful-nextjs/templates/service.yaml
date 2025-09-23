@@ -1,0 +1,41 @@
+# Kubernetes Service 리소스 정의
+# Service는 Pod들에게 네트워크 접근을 제공하는 역할을 합니다
+# 여러 Pod가 있어도 하나의 고정된 주소로 접근할 수 있게 해줍니다
+apiVersion: v1 # 사용할 Kubernetes API 버전
+kind: Service # 리소스 종류 (여기서는 Service)
+
+# 메타데이터: 이 Service에 대한 정보
+metadata:
+  # Service의 이름 (Helm 템플릿 함수로 동적 생성)
+  name: {{ include "serverful-nextjs.fullname" . }}
+
+  # 라벨: 이 리소스를 식별하고 분류하는 태그들
+  labels:
+    {{- include "serverful-nextjs.labels" . | nindent 4 }}
+
+# Service의 실제 설정
+spec:
+  # Service 타입 설정
+  # ClusterIP: 클러스터 내부에서만 접근 가능 (기본값)
+  # NodePort: 클러스터 외부에서도 접근 가능
+  # LoadBalancer: 클라우드의 로드밸런서 사용
+  type: {{ .Values.service.type }}
+
+  # Service가 외부에 노출할 포트 설정
+  ports:
+    # Service 포트 (외부에서 접근할 때 사용하는 포트)
+    - port: {{ .Values.service.port }}
+
+      # 실제 Pod의 포트로 연결 (deployment.yaml의 containerPort와 연결)
+      targetPort: http
+
+      # 통신 프로토콜
+      protocol: TCP
+
+      # 포트에 붙일 이름
+      name: http
+
+  # 이 Service가 트래픽을 전달할 Pod를 선택하는 기준
+  # 아래 라벨을 가진 Pod들에게 트래픽을 분산합니다
+  selector:
+    {{- include "serverful-nextjs.selectorLabels" . | nindent 4 }}
