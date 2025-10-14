@@ -1,0 +1,25 @@
+# Custom Resource Definition
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: serverful-nextjs
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/YOUR_USERNAME/serverful_nextjs # 여기에 실제 Git 저장소 URL을 입력하세요
+    targetRevision: HEAD
+    path: helm-chart/serverful-nextjs
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-eks.yml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: serverful-nextjs
+  syncPolicy: # autosync
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

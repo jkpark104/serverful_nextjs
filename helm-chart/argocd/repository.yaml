@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: serverful-nextjs-repo
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/secret-type: repository
+stringData:
+  type: git
+  url: https://github.com/jkpark104/serverful_nextjs # 여기에 실제 Git 저장소 URL을 입력하세요
+  # private 저장소인 경우 아래 내용을 추가하세요
+  # username: git
+  # password: <your-pat-token>
