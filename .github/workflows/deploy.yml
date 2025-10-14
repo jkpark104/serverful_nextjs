@@ -23,7 +23,8 @@ jobs:
 
       - name: Build Docker image
         run: |
-          IMAGE_NAME=ghcr.io/${{ github.repository }}:$(date +%Y%m%d%H%M)
+          IMAGE_TAG=$(date +"%Y%m%d-%H%M")
+          IMAGE_NAME=ghcr.io/${{ github.repository }}:$IMAGE_TAG
           echo "IMAGE_NAME=$IMAGE_NAME" >> $GITHUB_ENV
           docker build -t $IMAGE_NAME .
 
@@ -35,7 +36,7 @@ jobs:
       - name: Update Helm values
         run: |
           sed -i "s|repository:.*|repository: ghcr.io/${{ github.repository }}|g" helm-chart/serverful-nextjs/values-eks.yml
-          sed -i "s|tag:.*|tag: $(date +%Y%m%d%H%M)|g" helm-chart/serverful-nextjs/values-eks.yml
+          sed -i "s|tag:.*|tag: $IMAGE_TAG|g" helm-chart/serverful-nextjs/values-eks.yml
 
       - name: Commit & push changes
         run: |
