@@ -21,16 +21,21 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Set environment variables
+        run: |
+          echo "IMAGE_TAG=$(date +%Y%m%d-%H%M)" >> $GITHUB_ENV
+          echo "IMAGE_NAME=ghcr.io/${{ github.repository }}" >> $GITHUB_ENV
+
       - name: Build Docker image
         run: |
-          IMAGE_TAG=$(date +"%Y%m%d-%H%M")
-          IMAGE_NAME=ghcr.io/${{ github.repository }}:$IMAGE_TAG
-          echo "IMAGE_NAME=$IMAGE_NAME" >> $GITHUB_ENV
-          docker build -t $IMAGE_NAME .
+          # 버전 태그와 latest 태그 모두 빌드
+          docker build -t ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }} -t ${{ env.IMAGE_NAME }}:latest .
 
       - name: Push Docker image
         run: |
-          docker push ${{ env.IMAGE_NAME }}
+          # 버전 태그와 latest 태그 모두 푸시
+          docker push ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          docker push ${{ env.IMAGE_NAME }}:latest
 
       # 매니페스트 업데이트
       - name: Update Helm values
