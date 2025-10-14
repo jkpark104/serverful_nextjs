@@ -7,17 +7,16 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/YOUR_USERNAME/serverful_nextjs # 여기에 실제 Git 저장소 URL을 입력하세요
+    repoURL: https://github.com/jkpark104/serverful_nextjs # 여기에 실제 Git 저장소 URL을 입력하세요
     targetRevision: HEAD
     path: helm-chart/serverful-nextjs
     helm:
       valueFiles:
-        - values.yaml
         - values-eks.yml
   destination:
     server: https://kubernetes.default.svc
     namespace: serverful-nextjs
-  syncPolicy: # autosync
+  syncPolicy:
     automated:
       prune: true
       selfHeal: true

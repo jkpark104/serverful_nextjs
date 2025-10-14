@@ -2,8 +2,8 @@
 replicaCount: 2
 
 image:
-  repository: 637423184630.dkr.ecr.ap-northeast-2.amazonaws.com/serverful-nextjs
-  tag: v1.0.0
+  repository: ghcr.io/jkpark104/serverful_nextjs
+  tag: latest
   pullPolicy: Always
 
 service:
